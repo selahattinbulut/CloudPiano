@@ -1,0 +1,441 @@
+<Window x:Class="CloudPiano.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:render="clr-namespace:CloudPiano.Rendering"
+        Title="Cloud Piano Studio — Profesyonel Konser Piyanosu"
+        Width="1380" Height="830"
+        MinWidth="1060" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgRootBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewKeyUp="Window_PreviewKeyUp"
+        Deactivated="Window_Deactivated"
+        Closing="Window_Closing">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition x:Name="WaterfallRow" Height="*"/>
+            <RowDefinition x:Name="KeyboardRow" Height="258"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ==================== ROW 0: ÜST STÜDYO BAŞLIK ÇUBUĞU ==================== -->
+        <Border Grid.Row="0" Background="{DynamicResource BgHeaderBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                Padding="14,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Marka & Ses Motoru -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="4" Height="26" CornerRadius="2" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="CLOUD" FontSize="16" FontWeight="Black" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text=" PIANO" FontSize="16" FontWeight="Light" Foreground="{DynamicResource AccentBrush}"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtAudioBackend" Text="WASAPI 48kHz • Hazır" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,-2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Orta: Enstrüman / SF2 + Görünüm Modu -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="Ton:" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="CmbVoicePreset" Width="170" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbVoicePreset_SelectionChanged"/>
+
+                    <Button x:Name="BtnLoadSf2" Content=".sf2 Yükle" Style="{StaticResource StudioButton}" Margin="6,0,0,0"
+                            ToolTip="Gerçek piyano / enstrüman SoundFont (.sf2) dosyası yükle (veya pencereye sürükleyip bırak)"
+                            Click="BtnLoadSf2_Click"/>
+
+                    <ComboBox x:Name="CmbSf2Presets" Width="148" Style="{StaticResource StudioComboBox}" Margin="6,0,0,0"
+                              Visibility="Collapsed" SelectionChanged="CmbSf2Presets_SelectionChanged"/>
+
+                    <Border Width="1" Height="22" Background="{DynamicResource BorderSubtleBrush}" Margin="14,0"/>
+
+                    <!-- Görünüm Modu -->
+                    <ToggleButton x:Name="BtnModeRising" Content="Şelale" Style="{StaticResource StudioToggle}" IsChecked="True" Margin="0,0,4,0" Click="VisualizerMode_Click"/>
+                    <ToggleButton x:Name="BtnModeFalling" Content="MIDI Pratik" Style="{StaticResource StudioToggle}" Margin="0,0,4,0" Click="VisualizerMode_Click"/>
+                    <ToggleButton x:Name="BtnModeCompact" Content="Kompakt" Style="{StaticResource StudioToggle}" Click="VisualizerMode_Click"/>
+                </StackPanel>
+
+                <!-- Sağ: Tuş Ata + Yönetici + Tema -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="BtnKeyMapMode" Content="⌨ Tuş Ata" Style="{StaticResource StudioToggle}" Margin="0,0,6,0"
+                                  ToolTip="Aktif et, piyanodan bir tuşa tıkla ve klavyenden atamak istediğin tuşa bas"
+                                  Click="BtnKeyMapMode_Click"/>
+                    <Button Content="Tuş Düzeni..." Style="{StaticResource StudioButton}" Margin="0,0,6,0"
+                            ToolTip="Tüm tuş atamalarını yönet, hazır profil seç veya kendi profilini kaydet"
+                            Click="BtnOpenKeyMapper_Click"/>
+                    <Button x:Name="BtnThemeToggle" Content="Tema: Klasik Altın" Style="{StaticResource StudioButton}"
+                            Click="BtnThemeToggle_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== ROW 1: 4 MODÜLLÜ STÜDYO KONSOLU ==================== -->
+        <Grid Grid.Row="1" Margin="10,8,10,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.12*"/>
+                <ColumnDefinition Width="1.28*"/>
+                <ColumnDefinition Width="1.05*"/>
+                <ColumnDefinition Width="1.08*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- PANEL 1: KLAVYE ARALIĞI & DÜZENİ (21 Tuş / 3-4-5 Oktav + Diyez) -->
+            <Border Grid.Column="0" Style="{StaticResource StudioCard}" Margin="0,0,6,0">
+                <StackPanel>
+                    <Grid Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="KLAVYE ARALIĞI &amp; DİYEZ" Style="{StaticResource SectionLabel}" Margin="0"/>
+                        <TextBlock x:Name="TxtRangeSummary" Grid.Column="1" Text="C3 – B5 (21+15)" HorizontalAlignment="Right"
+                                   FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"/>
+                    </Grid>
+
+                    <Grid Margin="0,2,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="CmbRangePreset" Grid.Column="0" Style="{StaticResource StudioComboBox}"
+                                  SelectionChanged="CmbRangePreset_SelectionChanged"/>
+                        <Button Grid.Column="1" Content="−" Style="{StaticResource StudioButton}" Padding="7,2" Margin="4,0,2,0"
+                                ToolTip="Beyaz tuş sayısını azalt" Click="BtnWhiteCountDown_Click"/>
+                        <TextBlock x:Name="TxtWhiteCountBadge" Grid.Column="2" Text="21" VerticalAlignment="Center"
+                                   FontWeight="Bold" FontSize="11.5" Margin="3,0" Foreground="{DynamicResource AccentBrush}"
+                                   ToolTip="Ekrandaki beyaz tuş sayısı"/>
+                        <Button Grid.Column="3" Content="+" Style="{StaticResource StudioButton}" Padding="7,2" Margin="2,0,0,0"
+                                ToolTip="Beyaz tuş sayısını artır" Click="BtnWhiteCountUp_Click"/>
+                    </Grid>
+
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock Text="Okt:" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0"/>
+                        <Button Content="−" Style="{StaticResource StudioButton}" Padding="6,2" Click="BtnOctaveDown_Click"/>
+                        <TextBlock x:Name="TxtStartOctave" Text="3" VerticalAlignment="Center" FontWeight="Bold" FontSize="12"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="6,0"/>
+                        <Button Content="+" Style="{StaticResource StudioButton}" Padding="6,2" Margin="0,0,8,0" Click="BtnOctaveUp_Click"/>
+
+                        <ToggleButton x:Name="BtnShowSharps" Content="Diyez (#)" Style="{StaticResource StudioToggle}"
+                                      IsChecked="True" Padding="7,2" FontSize="11" Margin="0,0,4,0"
+                                      ToolTip="Siyah diyez tuşlarını göster/gizle" Click="DisplayOptions_Changed"/>
+                        <ToggleButton x:Name="BtnNotationTurkish" Content="Do/Re" Style="{StaticResource StudioToggle}"
+                                      Padding="7,2" FontSize="11" Margin="0,0,4,0"
+                                      ToolTip="Do-Re-Mi / C-D-E nota gösterimi" Click="DisplayOptions_Changed"/>
+                        <ToggleButton x:Name="BtnShowLabels" Content="Nota" Style="{StaticResource StudioToggle}"
+                                      IsChecked="True" Padding="6,2" FontSize="10.5" Margin="0,0,4,0" Click="DisplayOptions_Changed"/>
+                        <ToggleButton x:Name="BtnShowBindings" Content="Tuş" Style="{StaticResource StudioToggle}"
+                                      IsChecked="True" Padding="6,2" FontSize="10.5" Click="DisplayOptions_Changed"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- PANEL 2: MERKEZ OLED STÜDYO EKRANI (CANLI AKOR + OSİLOSKOP + VU) -->
+            <Border Grid.Column="1" Background="{DynamicResource OledBgBrush}"
+                    BorderBrush="{DynamicResource BorderAccentBrush}" BorderThickness="1.2"
+                    CornerRadius="10" Padding="10,7" Margin="0,0,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="158"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Sol: Akor ve Durum LED'leri -->
+                    <Grid Grid.Column="0" Margin="0,0,8,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="CANLI AKOR &amp; MONİTÖR" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="TxtPolyphony" Grid.Column="1" Text="POLİFONİ: 0" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtChordName" Text="—" FontSize="26" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentHoverBrush}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="TxtActiveNotes" Text="Çalmaya hazır • Oktav 3–4–5 + Diyez" FontSize="10.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,3,0,0">
+                            <Border x:Name="LedSustain" CornerRadius="4" Padding="6,1.5" Margin="0,0,5,0"
+                                    Background="{DynamicResource BgCardAltBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                                <TextBlock x:Name="TxtLedSustain" Text="SUSTAIN" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </Border>
+                            <Border x:Name="LedSoft" CornerRadius="4" Padding="6,1.5" Margin="0,0,5,0"
+                                    Background="{DynamicResource BgCardAltBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                                <TextBlock x:Name="TxtLedSoft" Text="SOFT" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </Border>
+                            <Border x:Name="LedRec" CornerRadius="4" Padding="6,1.5" Visibility="Collapsed"
+                                    Background="#40E5485D" BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1">
+                                <TextBlock x:Name="TxtLedRec" Text="● REC 00:00" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Sağ: Canlı Dalga Formu & Stereo VU -->
+                    <render:StudioMeterControl x:Name="StudioMeter" Grid.Column="1" Height="88" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- PANEL 3: AKUSTİK DSP & EFEKT RAFI -->
+            <Border Grid.Column="2" Style="{StaticResource StudioCard}" Margin="0,0,6,0">
+                <StackPanel>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="AKUSTİK DSP &amp; EFEKTLER" Style="{StaticResource SectionLabel}" Margin="0" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnTuningToggle" Grid.Column="1" Content="440 Hz" Style="{StaticResource StudioButton}" Padding="6,1" FontSize="9.5"
+                                ToolTip="Standart 440 Hz / 432 Hz akort geçişi" Click="BtnTuningToggle_Click"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="52"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="54"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="22"/>
+                            <RowDefinition Height="22"/>
+                            <RowDefinition Height="24"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Ses" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Slider x:Name="SldVolume" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="1.3" Value="0.85" Style="{StaticResource StudioSlider}" Margin="0,0,8,0" ValueChanged="AudioSlider_ValueChanged"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Parlaklık" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Slider x:Name="SldBrilliance" Grid.Row="0" Grid.Column="3" Minimum="0" Maximum="1" Value="0.6" Style="{StaticResource StudioSlider}" ValueChanged="AudioSlider_ValueChanged"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Yankı" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Slider x:Name="SldReverbMix" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="0.75" Value="0.28" Style="{StaticResource StudioSlider}" Margin="0,0,8,0" ValueChanged="AudioSlider_ValueChanged"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Bas/Tiz" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Grid Grid.Row="1" Grid.Column="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="SldBass" Grid.Column="0" Minimum="-9" Maximum="9" Value="1" Style="{StaticResource StudioSlider}" Margin="0,0,3,0" ToolTip="Bas EQ (dB)" ValueChanged="AudioSlider_ValueChanged"/>
+                            <Slider x:Name="SldTreble" Grid.Column="1" Minimum="-9" Maximum="9" Value="1" Style="{StaticResource StudioSlider}" Margin="3,0,0,0" ToolTip="Tiz EQ (dB)" ValueChanged="AudioSlider_ValueChanged"/>
+                        </Grid>
+
+                        <!-- Reverb ortamı & Transpoze -->
+                        <ComboBox x:Name="CmbReverbPreset" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource StudioComboBox}" Margin="0,2,6,0"
+                                  SelectionChanged="CmbReverbPreset_SelectionChanged"/>
+
+                        <StackPanel Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,2,0,0">
+                            <TextBlock Text="Tr:" FontSize="10.5" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,3,0" ToolTip="Transpoze (yarım ton)"/>
+                            <Button Content="−" Style="{StaticResource StudioButton}" Padding="5,1" FontSize="10.5" Click="BtnTransposeDown_Click"/>
+                            <TextBlock x:Name="TxtTranspose" Text="0" Width="22" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentBrush}"/>
+                            <Button Content="+" Style="{StaticResource StudioButton}" Padding="5,1" FontSize="10.5" Click="BtnTransposeUp_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- PANEL 4: METRONOM, GAM REHBERİ & KAYIT -->
+            <Border Grid.Column="3" Style="{StaticResource StudioCard}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="METRONOM · GAM · KAYIT" Style="{StaticResource SectionLabel}" Margin="0"/>
+                        <Ellipse x:Name="MetroBeatLed" Grid.Column="1" Width="9" Height="9" Fill="{DynamicResource BorderSubtleBrush}" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Metronom -->
+                    <Grid Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="58"/>
+                        </Grid.ColumnDefinitions>
+                        <ToggleButton x:Name="BtnMetronome" Grid.Column="0" Content="Metro" Style="{StaticResource StudioToggle}" Padding="7,2" FontSize="10.5" Click="BtnMetronome_Click"/>
+                        <Button Grid.Column="1" Content="−" Style="{StaticResource StudioButton}" Padding="5,1" Margin="4,0,2,0" Click="BtnBpmDown_Click"/>
+                        <TextBlock x:Name="TxtBpm" Grid.Column="2" Text="100 BPM" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <Button Grid.Column="3" Content="+" Style="{StaticResource StudioButton}" Padding="5,1" Margin="2,0,4,0" Click="BtnBpmUp_Click"/>
+                        <ComboBox x:Name="CmbTimeSig" Grid.Column="4" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbTimeSig_SelectionChanged"/>
+                    </Grid>
+
+                    <!-- Gam / Makam Rehberi -->
+                    <Grid Margin="0,0,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="54"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Gam:" VerticalAlignment="Center" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="CmbScaleRoot" Grid.Column="1" Style="{StaticResource StudioComboBox}" Margin="0,0,4,0" SelectionChanged="ScaleGuide_Changed"/>
+                        <ComboBox x:Name="CmbScaleType" Grid.Column="2" Style="{StaticResource StudioComboBox}" SelectionChanged="ScaleGuide_Changed"/>
+                    </Grid>
+
+                    <!-- Kayıt & Dışa Aktarım -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ToggleButton x:Name="BtnRecord" Grid.Column="0" Content="● Kaydet" Style="{StaticResource StudioToggle}" Padding="6,2.5" FontSize="10.5" Click="BtnRecord_Click"/>
+                        <Button x:Name="BtnReplayRec" Grid.Column="1" Content="▶ Dinle" Style="{StaticResource StudioButton}" Padding="6,2.5" FontSize="10.5" Margin="4,0,0,0" IsEnabled="False" Click="BtnReplayRec_Click"/>
+                        <Button x:Name="BtnExportWav" Grid.Column="2" Content="WAV" Style="{StaticResource StudioButton}" Padding="6,2.5" FontSize="10.5" Margin="4,0,0,0" IsEnabled="False" ToolTip="Kaydı stüdyo kalitesinde WAV olarak kaydet" Click="BtnExportWav_Click"/>
+                        <Button x:Name="BtnExportMid" Grid.Column="3" Content="MID" Style="{StaticResource StudioButton}" Padding="6,2.5" FontSize="10.5" Margin="4,0,0,0" IsEnabled="False" ToolTip="Kaydı MIDI dosyası olarak kaydet" Click="BtnExportMid_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ==================== ROW 2: BAĞLAMSAL ÇUBUKLAR (TUŞ ATAMA / MIDI PRATİK) ==================== -->
+        <StackPanel Grid.Row="2" Margin="10,0,10,6">
+            <!-- Tuş Atama Modu Bannerı -->
+            <Border x:Name="KeyMapBanner" Visibility="Collapsed"
+                    Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="12,6" Margin="0,0,0,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="⌨ TUŞ ATAMA MODU" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentHoverBrush}" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="TxtKeyMapPrompt"
+                                   Text="Piyanoda atamak istediğin tuşa tıkla, sonra klavyenden bir tuşa bas (Shift+Tuş desteklenir • Sağ tık: sil • ESC: çık)"
+                                   FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                        <Button Content="Ergonomik 3-4-5" Style="{StaticResource StudioButton}" Padding="7,2" FontSize="10.5" Margin="0,0,4,0" Click="QuickPresetErgonomic_Click"/>
+                        <Button Content="Virtual Piano" Style="{StaticResource StudioButton}" Padding="7,2" FontSize="10.5" Margin="0,0,4,0" Click="QuickPresetVirtual_Click"/>
+                        <Button Content="Shiftsiz DAW" Style="{StaticResource StudioButton}" Padding="7,2" FontSize="10.5" Margin="0,0,6,0" Click="QuickPresetDaw_Click"/>
+                        <Button Content="Kapat" Style="{StaticResource StudioAccentButton}" Padding="10,2" FontSize="10.5" Click="ExitKeyMapMode_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- MIDI Oynatma & Bekleme (Pratik) Çubuğu -->
+            <Border x:Name="MidiPracticeBar" Visibility="Collapsed" Style="{StaticResource StudioCard}" Padding="10,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox x:Name="CmbSongs" Width="230" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbSongs_SelectionChanged"/>
+                        <Button Content="📂 .mid Aç" Style="{StaticResource StudioButton}" Margin="6,0,10,0" Click="BtnOpenMidi_Click"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnMidiPlayPause" Content="▶ Çal" Style="{StaticResource StudioAccentButton}" MinWidth="66" Margin="0,0,4,0" Click="BtnMidiPlayPause_Click"/>
+                        <Button Content="■" Style="{StaticResource StudioButton}" Padding="9,4" Margin="0,0,10,0" Click="BtnMidiStop_Click"/>
+                    </StackPanel>
+
+                    <Grid Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="82"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="SldMidiSeek" Grid.Column="0" Minimum="0" Maximum="100" Style="{StaticResource StudioSlider}"
+                                PreviewMouseDown="SldMidiSeek_PreviewMouseDown" PreviewMouseUp="SldMidiSeek_PreviewMouseUp"/>
+                        <TextBlock x:Name="TxtMidiTime" Grid.Column="1" Text="00:00 / 00:00" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </Grid>
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ToggleButton x:Name="BtnWaitMode" Content="Bekleme Modu" Style="{StaticResource StudioToggle}" Margin="0,0,6,0"
+                                      ToolTip="Doğru tuşa basana kadar parça bekler" Click="MidiPracticeOption_Changed"/>
+                        <ToggleButton x:Name="BtnRightHand" Content="Sağ El" Style="{StaticResource StudioToggle}" IsChecked="True" Margin="0,0,4,0" Click="MidiPracticeOption_Changed"/>
+                        <ToggleButton x:Name="BtnLeftHand" Content="Sol El" Style="{StaticResource StudioToggle}" IsChecked="True" Margin="0,0,8,0" Click="MidiPracticeOption_Changed"/>
+                        <TextBlock x:Name="TxtSpeedLabel" Text="100%" VerticalAlignment="Center" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,4,0"/>
+                        <Slider x:Name="SldMidiSpeed" Width="76" Minimum="0.25" Maximum="1.75" Value="1.0" Style="{StaticResource StudioSlider}" ValueChanged="SldMidiSpeed_ValueChanged"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- ==================== ROW 3: ŞELALE / DÜŞEN NOTALAR SAHNESİ ==================== -->
+        <Border x:Name="WaterfallContainer" Grid.Row="3" Margin="10,0,10,0" CornerRadius="10,10,0,0"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1,1,1,0" ClipToBounds="True">
+            <Grid>
+                <render:WaterfallControl x:Name="Waterfall"/>
+
+                <!-- Sağ Üst Yüzen Şeffaf Kontroller -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10,8">
+                    <ToggleButton x:Name="BtnParticles" Content="✨ Parçacıklar" Style="{StaticResource StudioToggle}"
+                                  IsChecked="True" Padding="8,2.5" FontSize="10.5" Opacity="0.88" Margin="0,0,6,0"
+                                  Click="DisplayOptions_Changed"/>
+                    <Button Content="Temizle" Style="{StaticResource StudioButton}" Padding="8,2.5" FontSize="10.5" Opacity="0.85"
+                            Click="BtnClearWaterfall_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== ROW 4: 3D FOTOGERÇEKÇİ PİYANO KLAVYESİ ==================== -->
+        <Border Grid.Row="4" Margin="10,0,10,6"
+                Background="{DynamicResource BgHeaderBrush}"
+                BorderBrush="{DynamicResource BorderAccentBrush}" BorderThickness="1.2"
+                CornerRadius="0,0,10,10" Padding="3,0,3,5">
+            <render:PianoKeyboardControl x:Name="PianoKeyboard"/>
+        </Border>
+
+        <!-- ==================== ROW 5: ALT DURUM & MIDI / PEDAL ÇUBUĞU ==================== -->
+        <Border Grid.Row="5" Background="{DynamicResource BgHeaderBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0"
+                Padding="14,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtActiveProfile" Text="Düzen: 3 Oktav Ergonomik (3-4-5 + Shift Diyez)"
+                               FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="  •  Space: Sustain Pedalı  •  Sağ Tık: Hızlı Tuş Ata  •  .sf2 / .mid Sürükle-Bırak"
+                               FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="MIDI:" VerticalAlignment="Center" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,5,0"/>
+                    <ComboBox x:Name="CmbMidiDevices" Width="168" Style="{StaticResource StudioComboBox}" SelectionChanged="CmbMidiDevices_SelectionChanged"/>
+                    <Button Content="↻" Style="{StaticResource StudioButton}" Padding="7,2" Margin="4,0,10,0" ToolTip="MIDI cihazlarını yenile" Click="BtnRefreshMidi_Click"/>
+
+                    <ToggleButton x:Name="BtnSustainPedal" Content="Sustain [Space]" Style="{StaticResource StudioToggle}" Padding="8,2" FontSize="10.5" Margin="0,0,5,0" Click="BtnSustainPedal_Click"/>
+                    <ToggleButton x:Name="BtnSoftPedal" Content="Soft" Style="{StaticResource StudioToggle}" Padding="8,2" FontSize="10.5" Margin="0,0,8,0" Click="BtnSoftPedal_Click"/>
+                    <Button Content="Sustur" Style="{StaticResource StudioButton}" Padding="8,2" FontSize="10.5" ToolTip="Tüm sesleri anında sustur (Panic)" Click="BtnPanic_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
