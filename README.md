@@ -11,7 +11,15 @@
 
 ## ✨ Öne Çıkan Özellikler
 
+### 🔊 Ultra Düşük Gecikmeli Ses Motoru & Stüdyo DSP
+* **WASAPI Pro Audio (`IAudioClient3`):** Windows ses kartının doğal örnekleme hızıyla (`44.1 / 48 kHz`) eşleşerek ~10 ms seviyesinde tepki verir.
+* **Kilitsiz (Lock-Free) Wavetable Sentez (72 Polifoni):** Gerçek piyano tel sertliği (*inharmonicity*), 3 telli unizon titreşimi, velocity duyarlı çekiç vuruşu ve stereo ses tahtası konumlandırmasıyla 6 dahili ton:
+  * *Concert Grand (Kuyruklu)*, *Felt / Sinematik Piyano*, *Bright Stage Grand*, *Rhodes Elektrik Piyano*, *Warm Studio Upright*, *Celesta / Cam Piyano*.
+* **SoundFont (`.sf2`) Desteği:** `MeltySynth` motoruyla herhangi bir `.sf2` ses bankasını sürükle-bırak ile yükleyip içindeki enstrüman/preset'leri seçebilirsin.
+* **Gerçek Zamanlı Efekt Zinciri:** Reverb (*Kapalı / Stüdyo Odası / Konser Salonu / Katedral*), 3-Bant EQ, Parlaklık (Brilliance), Transpoze (`±12`), `440 Hz / 432 Hz` akort ve yumuşak analog limiter.
+
 * **Gam & Makam Rehberi:** Majör, Minör, Blues, Pentatonik ve **Hicaz / Nihavend / Kürdi** makamlarını klavye üzerinde görsel olarak işaretler.
+* **Metronom & Kayıt:** `2/4`, `3/4`, `4/4`, `6/8`, `7/8`, `9/8` ölçülü metronom; canlı performansı kaydetme, tekrar dinleme ve **`.wav` / `.mid`** olarak dışa aktarma.
 
 ---
 
