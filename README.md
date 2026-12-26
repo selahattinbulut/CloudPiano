@@ -11,6 +11,16 @@
 
 ## ✨ Öne Çıkan Özellikler
 
+### 🎹 Özelleştirilebilir 3D Piyano Klavyesi & Tuş Atama
+* **Başlangıç Aralığı:** Varsayılan olarak **3 Oktav (Oktav 3, 4, 5 — `C3`–`B5`)**, yani **21 beyaz tuş + 15 diyez (siyah) tuş** ile açılır.
+* **Anlık Aralık Değiştirme:** Üst konsoldan tuş sayısı (`7–52` beyaz tuş veya tam **88 tuş**), başlangıç oktavı (`1–6`), diyez gösterimi ve `C/D ↔ Do/Re` notasyonu tek tıkla değiştirilebilir.
+* **Tamamen Özel Klavye Tuş Atama (`⌨ Tuş Ata`):**
+  * İstediğin herhangi bir piyano tuşuna (beyaz veya diyez) bilgisayar klavyenden istediğin tuşu ya da `Shift + Tuş` kombinasyonunu atayabilirsin.
+  * Ana ekranda herhangi bir tuşa **sağ tıklayarak** hızlı atama yapabilir veya **`Tuş Düzeni...`** yöneticisinden kendi profillerini kaydedebilirsin.
+  * **Türkçe Q Klavye** (`Ğ, Ü, Ş, İ, Ö, Ç`) desteği sayesinde tuş kapaklarında gerçek karakterler görünür.
+  * **3 Hazır Profil:** *3 Oktav Ergonomik (Z-M / A-J / Q-U + Shift Diyez)*, *Virtual Piano (1-7 / Q-U / A-J + Shift Diyez)* ve *Tek Tuş DAW (Shiftsiz)*.
+* **Fare & Glissando:** Tuşlar üzerinde sürükleyerek *glissando* yapabilir, tuşa tıkladığın dikey konuma göre tuş sertliğini (velocity) değiştirebilirsin.
+
 ### 🔊 Ultra Düşük Gecikmeli Ses Motoru & Stüdyo DSP
 * **WASAPI Pro Audio (`IAudioClient3`):** Windows ses kartının doğal örnekleme hızıyla (`44.1 / 48 kHz`) eşleşerek ~10 ms seviyesinde tepki verir.
 * **Kilitsiz (Lock-Free) Wavetable Sentez (72 Polifoni):** Gerçek piyano tel sertliği (*inharmonicity*), 3 telli unizon titreşimi, velocity duyarlı çekiç vuruşu ve stereo ses tahtası konumlandırmasıyla 6 dahili ton:
@@ -20,6 +30,19 @@
 
 * **Gam & Makam Rehberi:** Majör, Minör, Blues, Pentatonik ve **Hicaz / Nihavend / Kürdi** makamlarını klavye üzerinde görsel olarak işaretler.
 * **Metronom & Kayıt:** `2/4`, `3/4`, `4/4`, `6/8`, `7/8`, `9/8` ölçülü metronom; canlı performansı kaydetme, tekrar dinleme ve **`.wav` / `.mid`** olarak dışa aktarma.
+* **USB / Bluetooth MIDI Klavye Desteği:** Fiziksel MIDI klavyeler ve Sustain / Soft / Sostenuto pedallarıyla tam uyumlu.
+
+---
+
+## ⌨️ Temel Kısayollar
+
+| Kısayol | İşlev |
+| :--- | :--- |
+| **`Space`** | Sustain Pedalı (basılı tutulduğu sürece) |
+| **`←` / `→`** | Başlangıç oktavını kaydır |
+| **Sağ Tık (Tuş Üzerinde)** | Seçili piyano tuşu için hızlı klavye ataması başlat |
+| **`ESC`** | Tuş Atama Modundan çık |
+| **Sürükle & Bırak** | Pencereye `.sf2` SoundFont veya `.mid` dosyası bırakarak doğrudan yükle |
 
 ---
 
