@@ -28,6 +28,10 @@
 * **SoundFont (`.sf2`) Desteği:** `MeltySynth` motoruyla herhangi bir `.sf2` ses bankasını sürükle-bırak ile yükleyip içindeki enstrüman/preset'leri seçebilirsin.
 * **Gerçek Zamanlı Efekt Zinciri:** Reverb (*Kapalı / Stüdyo Odası / Konser Salonu / Katedral*), 3-Bant EQ, Parlaklık (Brilliance), Transpoze (`±12`), `440 Hz / 432 Hz` akort ve yumuşak analog limiter.
 
+### 🌟 60 FPS Görseller, OLED Monitör & Pratik Araçları
+* **2 Stüdyo Teması:** Tek tıkla **Klasik Altın & Lake** ve **Modern Neon** temaları arasında geçiş.
+* **Şelale & Parçacık Görselleştirici:** Önbellekli (`SKImage`) 60 FPS yükselen/düşen ışıklı notalar ve velocity duyarlı parçacık efektleri.
+* **OLED Stüdyo Ekranı:** Canlı **akor tespiti** (`Cmaj7`, `C#m7`, çevrimler vb.), polifoni göstergesi, gerçek zamanlı **ses dalga formu (oscilloscope)** ve stereo peak-hold **VU metre**.
 * **MIDI Pratik & Bekleme Modu (Wait Mode):** Dahili 5 eser (*Ay Işığı Sonatı*, *Für Elise*, *Türk Marşı*, *Canon in D*, *Hicaz Etüdü*) veya sürükle-bırak `.mid` dosyalarıyla sağ/sol el ayrımı, tempo ayarı ve doğru tuşa basana kadar bekleyen pratik modu.
 * **Gam & Makam Rehberi:** Majör, Minör, Blues, Pentatonik ve **Hicaz / Nihavend / Kürdi** makamlarını klavye üzerinde görsel olarak işaretler.
 * **Metronom & Kayıt:** `2/4`, `3/4`, `4/4`, `6/8`, `7/8`, `9/8` ölçülü metronom; canlı performansı kaydetme, tekrar dinleme ve **`.wav` / `.mid`** olarak dışa aktarma.
