@@ -28,6 +28,7 @@
 * **SoundFont (`.sf2`) Desteği:** `MeltySynth` motoruyla herhangi bir `.sf2` ses bankasını sürükle-bırak ile yükleyip içindeki enstrüman/preset'leri seçebilirsin.
 * **Gerçek Zamanlı Efekt Zinciri:** Reverb (*Kapalı / Stüdyo Odası / Konser Salonu / Katedral*), 3-Bant EQ, Parlaklık (Brilliance), Transpoze (`±12`), `440 Hz / 432 Hz` akort ve yumuşak analog limiter.
 
+* **MIDI Pratik & Bekleme Modu (Wait Mode):** Dahili 5 eser (*Ay Işığı Sonatı*, *Für Elise*, *Türk Marşı*, *Canon in D*, *Hicaz Etüdü*) veya sürükle-bırak `.mid` dosyalarıyla sağ/sol el ayrımı, tempo ayarı ve doğru tuşa basana kadar bekleyen pratik modu.
 * **Gam & Makam Rehberi:** Majör, Minör, Blues, Pentatonik ve **Hicaz / Nihavend / Kürdi** makamlarını klavye üzerinde görsel olarak işaretler.
 * **Metronom & Kayıt:** `2/4`, `3/4`, `4/4`, `6/8`, `7/8`, `9/8` ölçülü metronom; canlı performansı kaydetme, tekrar dinleme ve **`.wav` / `.mid`** olarak dışa aktarma.
 * **USB / Bluetooth MIDI Klavye Desteği:** Fiziksel MIDI klavyeler ve Sustain / Soft / Sostenuto pedallarıyla tam uyumlu.
